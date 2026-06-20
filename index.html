@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Universal Competency Audit Engine</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; max-width: 950px; margin: auto; padding: 25px; background: #eef2f7; }
+        .dashboard { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
+        textarea { width: 100%; height: 180px; padding: 15px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .metric-card { padding: 15px; border-radius: 8px; background: #f9f9f9; border-left: 5px solid #34495e; }
+        .cert-btn { width: 100%; padding: 15px; background: #27ae60; color: white; border: none; border-radius: 6px; cursor: pointer; margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <h1>Competency Audit System</h1>
+    <label><strong>Define Competency/Topic:</strong></label> 
+    <input type="text" id="competency" placeholder="e.g., Clinical Nursing Reporting" style="width:100%; padding:10px; margin-bottom:15px;">
+    
+    <label><strong>Candidate Response:</strong></label>
+    <textarea id="inputText" placeholder="Enter response here..."></textarea>
+    
+    <button class="cert-btn" onclick="executeComprehensiveAudit()">Generate Comprehensive Competency Audit</button>
+
+    <div id="results" style="display:none; margin-top:30px;">
+        <h2>Audit Results: <span id="compName"></span></h2>
+        <div class="score-grid">
+            <div class="metric-card">Lexical Resource: <span id="s1"></span>/9</div>
+            <div class="metric-card">Grammatical Range: <span id="s2"></span>/9</div>
+            <div class="metric-card">Task Coherence: <span id="s3"></span>/9</div>
+            <div class="metric-card">Penalty (Casual/Errors): <span id="s4" style="color:red;"></span></div>
+        </div>
+        <h2 style="text-align:center; margin-top:20px;">Total Competency Band: <span id="finalBand" style="color:#27ae60;"></span></h2>
+        <div id="certStatus" style="text-align:center; padding:15px; background:#e8f8f5; border-radius:5px;"></div>
+    </div>
+</div>
+
+<script>
+function executeComprehensiveAudit() {
+    const text = document.getElementById('inputText').value;
+    const count = (reg) => (text.match(reg) || []).length;
+
+    // 1. Lexical Audit: Searching for High-Level Domain Terms
+    const profTerms = count(/\b(exhibit|escalate|monitor|hemodynamic|pharmacological|intervention|stabilize|manifest|acute|assess|reassess|strategic|objective|systematic|compliance)\b/gi);
+    const s1 = Math.min(9, 4 + (profTerms * 0.5)).toFixed(1);
+
+    // 2. Grammar Audit: Passive voice and complex structures
+    const passive = count(/\b(was|were|has been|had been)\s\w+ed\b/gi);
+    const complex = count(/\b(although|whereas|notwithstanding|consequently|provided that)\b/gi);
+    const s2 = Math.min(9, 4 + (passive * 0.4) + (complex * 0.5)).toFixed(1);
+
+    // 3. Cohesion Audit: Transition markers
+    const transitions = count(/\b(furthermore|however|subsequently|concurrently|nevertheless|in addition)\b/gi);
+    const s3 = Math.min(9, 4 + (transitions * 0.6)).toFixed(1);
+
+    // 4. Penalty Audit: Negative indicators
+    const casual = count(/\b(BP|check on|good|bad|get|fix|later|hard|fast|stuff|really)\b/gi);
+    const s4 = Math.min(9, (casual * 1.2)).toFixed(1);
+
+    // Final Calculation
+    const band = Math.max(1, (parseFloat(s1) + parseFloat(s2) + parseFloat(s3)) / 3 - (s4 / 4)).toFixed(1);
+
+    document.getElementById('compName').innerText = document.getElementById('competency').value;
+    document.getElementById('s1').innerText = s1;
+    document.getElementById('s2').innerText = s2;
+    document.getElementById('s3').innerText = s3;
+    document.getElementById('s4').innerText = s4;
+    document.getElementById('finalBand').innerText = band;
+    document.getElementById('certStatus').innerText = band >= 7 ? "PREDICATE: MASTERY ACHIEVED" : "PREDICATE: DEVELOPMENTAL LEVEL";
+    document.getElementById('results').style.display = 'block';
+}
+</script>
+</body>
+</html>
